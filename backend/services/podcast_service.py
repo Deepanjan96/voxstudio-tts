@@ -91,7 +91,6 @@ async def synthesize_podcast(
             communicate = edge_tts.Communicate(
                 text=text,
                 voice=voice,
-                boundary="WordBoundary",
             )
 
             with open(part_path, "wb") as f:
