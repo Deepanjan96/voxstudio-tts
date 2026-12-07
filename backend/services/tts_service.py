@@ -217,7 +217,7 @@ async def synthesize_with_timestamps(
         spoken_text = translate_text(spoken_text, target_lang)
 
     cache_key = hashlib.sha256(
-        f"v6|{spoken_text}|{language}|{voice}|{rate}|{pitch}".encode()
+        f"v7|{spoken_text}|{language}|{voice}|{rate}|{pitch}".encode()
     ).hexdigest()[:16]
     audio_path = AUDIO_DIR / f"{cache_key}.mp3"
     meta_path = AUDIO_DIR / f"{cache_key}.json"
