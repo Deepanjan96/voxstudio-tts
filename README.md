@@ -2,6 +2,13 @@
 
 A full-stack Text-to-Speech web application built with **React + Tailwind CSS** and **Python FastAPI**, featuring real-time word-level karaoke highlighting, automatic multi-language translation, PDF/DOCX document extraction, 2-speaker podcast synthesis, SHA-256 audio caching, and SQLite history/analytics.
 
+## Live Links
+- **Live App:** https://voxstudio-tts.onrender.com
+- **Interactive API Docs (Swagger):** https://voxstudio-tts.onrender.com/docs
+- **GitHub Repository:** https://github.com/Deepanjan96/voxstudio-tts
+
+> **Note:** Hosted on Render's free tier—if the instance has spun down from inactivity, the first request may take ~50 seconds to wake up.
+
 ## Key Features
 - **Neural Multi-Language TTS:** Supports English, Hindi, Bengali, Marathi, Gujarati, Tamil, Spanish, French, and German with adjustable speed and pitch.
 - **Auto-Translation:** Automatically translates input text into the target voice's language prior to synthesis.
