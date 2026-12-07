@@ -1,24 +1,19 @@
 import hashlib
 import json
-import re
 import subprocess
 import tempfile
 from pathlib import Path
+
 import edge_tts
-import imageio_ffmpeg
-from services.tts_service import translate_text
+from services.tts_service import (
+    AUDIO_DIR,
+    FFMPEG_EXE,
+    estimate_word_timestamps,
+    get_mp3_duration_ms,
+    synthesize_gtts_to_file,
+    translate_text,
+)
 
-AUDIO_DIR = Path(__file__).resolve().parent.parent / "generated_audio"
-AUDIO_DIR.mkdir(parents=True, exist_ok=True)
-FFMPEG_EXE = imageio_ffmpeg.get_ffmpeg_exe()
-
-def get_mp3_duration_ms(mp3_path: Path) -> float:
-    proc = subprocess.run([FFMPEG_EXE, "-i", str(mp3_path)], capture_output=True, text=True)
-    match = re.search(r"Duration:\s*(\d+):(\d+):(\d+\.\d+)", proc.stderr)
-    if match:
-        hours, mins, secs = int(match.group(1)), int(match.group(2)), float(match.group(3))
-        return (hours * 3600 + mins * 60 + secs) * 1000.0
-    return 0.0
 
 async def synthesize_podcast(
     script: str,
@@ -51,12 +46,12 @@ async def synthesize_podcast(
         raise ValueError("Script is empty. Use 'Host: ...' and 'Guest: ...' lines.")
 
     cache_key = hashlib.sha256(
-        f"pod_v3|{language}|{host_voice}|{guest_voice}|{segments_data}".encode()
+        f"pod_v5|{language}|{host_voice}|{guest_voice}|{segments_data}".encode()
     ).hexdigest()[:16]
     final_path = AUDIO_DIR / f"podcast_{cache_key}.mp3"
     meta_path = AUDIO_DIR / f"podcast_{cache_key}.json"
 
-    if final_path.exists() and meta_path.exists():
+    if final_path.exists() and final_path.stat().st_size > 0 and meta_path.exists():
         meta = json.loads(meta_path.read_text(encoding="utf-8"))
         return {
             "audio_url": f"/audio/{final_path.name}",
@@ -88,28 +83,44 @@ async def synthesize_podcast(
 
         for idx, (speaker, voice, text) in enumerate(segments_data):
             part_path = tmp / f"part_{idx}.mp3"
-            communicate = edge_tts.Communicate(
-                text=text,
-                voice=voice,
-            )
+            seg_timestamps = []
+            used_fallback = False
 
-            with open(part_path, "wb") as f:
-                async for chunk in communicate.stream():
-                    if chunk["type"] == "audio":
-                        f.write(chunk["data"])
-                    elif chunk["type"] in ("WordBoundary", "SentenceBoundary"):
-                        start_ms = round(offset_ms + (chunk["offset"] / 10_000), 2)
-                        end_ms = round(
-                            offset_ms + ((chunk["offset"] + chunk["duration"]) / 10_000), 2
-                        )
-                        all_timestamps.append({
-                            "word": chunk["text"],
-                            "speaker": speaker,
-                            "start_ms": start_ms,
-                            "end_ms": end_ms,
-                        })
+            try:
+                communicate = edge_tts.Communicate(text=text, voice=voice)
+                with open(part_path, "wb") as f:
+                    async for chunk in communicate.stream():
+                        if chunk["type"] == "audio":
+                            f.write(chunk["data"])
+                        elif chunk["type"] in ("WordBoundary", "SentenceBoundary"):
+                            start_ms = round(offset_ms + (chunk["offset"] / 10_000), 2)
+                            end_ms = round(
+                                offset_ms + ((chunk["offset"] + chunk["duration"]) / 10_000), 2
+                            )
+                            seg_timestamps.append(
+                                {
+                                    "word": chunk["text"],
+                                    "speaker": speaker,
+                                    "start_ms": start_ms,
+                                    "end_ms": end_ms,
+                                }
+                            )
+                if not part_path.exists() or part_path.stat().st_size == 0:
+                    raise RuntimeError("Empty podcast segment from edge-tts")
+            except Exception as e:
+                print(f"Podcast edge-tts failed ({e}), using gTTS fallback for {speaker}")
+                used_fallback = True
+                synthesize_gtts_to_file(
+                    text, language, part_path, alt_accent=(speaker == "Guest")
+                )
 
             part_duration_ms = get_mp3_duration_ms(part_path)
+            if used_fallback or not seg_timestamps:
+                seg_timestamps = estimate_word_timestamps(
+                    text, part_duration_ms, offset_ms=offset_ms, speaker=speaker
+                )
+
+            all_timestamps.extend(seg_timestamps)
             offset_ms += part_duration_ms + pause_ms
 
             concat_lines.append(f"file '{part_path.as_posix()}'")
@@ -122,7 +133,7 @@ async def synthesize_podcast(
             [
                 FFMPEG_EXE, "-y", "-f", "concat", "-safe", "0",
                 "-i", str(concat_txt),
-                "-c", "copy",
+                "-ar", "24000", "-ac", "1", "-b:a", "64k",
                 str(final_path),
             ],
             check=True,
