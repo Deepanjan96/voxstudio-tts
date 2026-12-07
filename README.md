@@ -49,3 +49,20 @@ Table: `history`
 ## Local Setup
 1. **Backend:** Run `pip install -r requirements.txt` and then `uvicorn main:app --reload` inside `backend/`.
 2. **Frontend:** Run `npm install` and then `npm run dev` inside `frontend/`.
+
+## UI Screenshots
+
+### Single Voice Interface
+![Single Voice UI](screenshots/UI_single.png)
+
+### English (India) — Live Word Highlighting
+![English India Output](screenshots/Eng_IN.png)
+
+### Auto-Translation — Bengali
+![Bengali Translation Output](screenshots/Bengali.png)
+
+### Auto-Translation — Hindi
+![Hindi Translation Output](screenshots/Hindi.png)
+
+### 2-Speaker Podcast Studio
+![2-Speaker Podcast UI](screenshots/UI_dual.png)
