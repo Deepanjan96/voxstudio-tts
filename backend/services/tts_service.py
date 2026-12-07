@@ -68,7 +68,6 @@ async def synthesize_with_timestamps(
         voice=voice,
         rate=rate,
         pitch=pitch,
-        boundary="WordBoundary",
     )
     word_timestamps = []
 
