@@ -1,0 +1,44 @@
+# VoxStudio — Neural Text-to-Speech & Podcast Studio
+
+A full-stack Text-to-Speech web application built with **React + Tailwind CSS** and **Python FastAPI**, featuring real-time word-level karaoke highlighting, automatic multi-language translation, PDF/DOCX document extraction, 2-speaker podcast synthesis, SHA-256 audio caching, and SQLite history/analytics.
+
+## Key Features
+- **Neural Multi-Language TTS:** Supports English, Hindi, Bengali, Marathi, Gujarati, Tamil, Spanish, French, and German with adjustable speed and pitch.
+- **Auto-Translation:** Automatically translates input text into the target voice's language prior to synthesis.
+- **Live Karaoke Word Sync:** Captures word-boundary timestamps (`WordBoundary`) and syncs playback on an interactive `wavesurfer.js` waveform—click any word to seek immediately.
+- **2-Speaker Podcast Studio:** Converts `Host:` and `Guest:` scripts into a multi-voice conversation stitched with natural pauses into a single downloadable MP3.
+- **Document Upload:** Extracts text directly from `.pdf`, `.docx`, and `.txt` files.
+- **SHA-256 Caching & Rate Limiting:** Prevents duplicate TTS synthesis and protects API endpoints (`slowapi`).
+- **History, Favorites & Analytics:** Persists generated clips in SQLite with favorite filtering and live usage metrics.
+
+## Project Structure
+- `frontend/` — React (Vite) + Tailwind CSS + WaveSurfer.js (`src/App.jsx`)
+- `backend/` — Python FastAPI REST API (`main.py`, `schemas/tts_schema.py`, `services/`)
+- `postman/` — Exported Postman API Collection
+- `requirements.txt` — Python dependencies
+
+## Database Schema (SQLite)
+Table: `history`
+- `id` (INTEGER PRIMARY KEY AUTOINCREMENT)
+- `mode` (TEXT — `single` or `podcast`)
+- `text_preview` (TEXT)
+- `language` (TEXT)
+- `voice` (TEXT)
+- `audio_url` (TEXT)
+- `is_favorite` (INTEGER — `0` or `1`)
+- `created_at` (TEXT)
+
+## API Endpoints
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/api/health` | Health check (`{"status": "ok"}`) |
+| `GET` | `/api/voices?language=en-IN` | List neural voices filtered by locale |
+| `POST` | `/api/tts` | Generate speech MP3 + word-level timestamps |
+| `POST` | `/api/tts/podcast` | Stitch 2-speaker Host/Guest MP3 + word timestamps |
+| `POST` | `/api/extract` | Extract text from uploaded PDF, DOCX, or TXT |
+| `GET` | `/api/history` | Retrieve saved speech history & favorites |
+| `GET` | `/api/analytics` | Fetch total clips, podcasts, favorites, and top language |
+
+## Local Setup
+1. **Backend:** Run `pip install -r requirements.txt` and then `uvicorn main:app --reload` inside `backend/`.
+2. **Frontend:** Run `npm install` and then `npm run dev` inside `frontend/`.

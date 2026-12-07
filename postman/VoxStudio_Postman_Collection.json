@@ -1,0 +1,69 @@
+{
+  "info": {
+    "name": "VoxStudio TTS API",
+    "schema": "[https://schema.getpostman.com/json/collection/v2.1.0/collection.json](https://schema.getpostman.com/json/collection/v2.1.0/collection.json)"
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/health"
+      }
+    },
+    {
+      "name": "Get Voices (English India)",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/voices?language=en-IN"
+      }
+    },
+    {
+      "name": "Generate Single Speech",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Welcome to VoxStudio.\",\n  \"language\": \"en-IN\",\n  \"voice\": \"en-IN-NeerjaNeural\",\n  \"rate\": \"+0%\",\n  \"pitch\": \"+0Hz\",\n  \"auto_translate\": true\n}"
+        },
+        "url": "{{base_url}}/api/tts"
+      }
+    },
+    {
+      "name": "Generate 2-Speaker Podcast",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"script\": \"Host: Welcome to VoxStudio!\\nGuest: Glad to be here.\",\n  \"language\": \"en-IN\",\n  \"host_voice\": \"en-IN-NeerjaNeural\",\n  \"guest_voice\": \"en-IN-PrabhatNeural\"\n}"
+        },
+        "url": "{{base_url}}/api/tts/podcast"
+      }
+    },
+    {
+      "name": "Get History & Analytics",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/analytics"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "[http://127.0.0.1:8000](http://127.0.0.1:8000)"
+    }
+  ]
+}
