@@ -60,17 +60,18 @@ async def get_voices(language: str | None = None):
 async def generate_tts(request: Request, payload: TTSRequest):
     try:
         valid_voices = await list_available_voices(payload.language)
-        if not any(v["name"] == payload.voice for v in valid_voices):
-            raise HTTPException(status_code=400, detail="Selected voice does not match the chosen language.")
+        chosen_voice = payload.voice
+        if valid_voices and not any(v["name"] == payload.voice for v in valid_voices):
+            chosen_voice = valid_voices[0]["name"]
         result = await synthesize_with_timestamps(
             text=payload.text,
             language=payload.language,
-            voice=payload.voice,
+            voice=chosen_voice,
             rate=payload.rate,
             pitch=payload.pitch,
             auto_translate=payload.auto_translate,
         )
-        save_history("single", result["spoken_text"], payload.language, payload.voice, result["audio_url"])
+        save_history("single", result["spoken_text"], payload.language, chosen_voice, result["audio_url"])
         return {"success": True, **result}
     except HTTPException:
         raise
