@@ -8,7 +8,7 @@ import edge_tts
 import imageio_ffmpeg
 from services.tts_service import translate_text
 
-AUDIO_DIR = Path("/kaggle/working/voxstudio-tts/backend/generated_audio")
+AUDIO_DIR = Path(__file__).resolve().parent.parent / "generated_audio"
 AUDIO_DIR.mkdir(parents=True, exist_ok=True)
 FFMPEG_EXE = imageio_ffmpeg.get_ffmpeg_exe()
 
