@@ -1,5 +1,6 @@
 import hashlib
 import html
+import inspect
 import json
 import re
 import subprocess
@@ -44,6 +45,9 @@ FALLBACK_VOICES = [
     {"name": "de-DE-KatjaNeural", "friendly_name": "Katja (German)", "locale": "de-DE", "gender": "Female"},
 ]
 
+_VOICES_CACHE: list[dict] | None = None
+_SUPPORTS_BOUNDARY = "boundary" in inspect.signature(edge_tts.Communicate.__init__).parameters
+
 
 def get_mp3_duration_ms(mp3_path: Path) -> float:
     proc = subprocess.run([FFMPEG_EXE, "-i", str(mp3_path)], capture_output=True, text=True)
@@ -86,7 +90,7 @@ def _sanitize_text(text: str) -> str:
     return cleaned.strip()
 
 
-def _chunk_text(text: str, max_len: int = 450) -> list[str]:
+def _chunk_text(text: str, max_len: int = 350) -> list[str]:
     chunks: list[str] = []
     for para in text.splitlines():
         para = para.strip()
@@ -126,14 +130,19 @@ def _translate_deep(chunk: str, target_lang: str) -> str | None:
 
 def _translate_mymemory(chunk: str, target_lang: str) -> str | None:
     try:
-        encoded = urllib.parse.quote(chunk[:450])
-        url = (
-            f"https://api.mymemory.translated.net/get"
-            f"?q={encoded}&langpair=en|{target_lang}&de=voxstudio.app@gmail.com"
+        params = urllib.parse.urlencode(
+            {
+                "q": chunk[:350],
+                "langpair": f"en|{target_lang}",
+                "de": "voxstudio.app@gmail.com",
+            }
         )
+        url = f"https://api.mymemory.translated.net/get?{params}"
         req = urllib.request.Request(url, headers=HEADERS)
-        with urllib.request.urlopen(req, timeout=10) as resp:
+        with urllib.request.urlopen(req, timeout=8) as resp:
             data = json.loads(resp.read().decode("utf-8"))
+            if data.get("responseStatus") != 200 or data.get("quotaFinished"):
+                return None
             translated = data.get("responseData", {}).get("translatedText", "")
             if not translated or "MYMEMORY WARNING" in translated.upper():
                 return None
@@ -148,9 +157,13 @@ def translate_text(text: str, target_lang: str) -> str:
     if not text or not target_lang or target_lang == "en":
         return text
 
+    non_ascii = sum(1 for ch in text if ord(ch) > 127)
+    if non_ascii / max(len(text), 1) > 0.3 and target_lang in ("hi", "bn", "mr", "gu", "ta"):
+        return text
+
     translated_chunks = []
-    for chunk in _chunk_text(text, max_len=450):
-        translated = _translate_deep(chunk, target_lang) or _translate_mymemory(chunk, target_lang)
+    for chunk in _chunk_text(text, max_len=350):
+        translated = _translate_mymemory(chunk, target_lang) or _translate_deep(chunk, target_lang)
         translated_chunks.append(translated or chunk)
     return "\n".join(translated_chunks)
 
@@ -180,21 +193,29 @@ def synthesize_gtts_to_file(
 
 
 async def list_available_voices(language_prefix: str | None = None):
-    try:
-        voices = await edge_tts.list_voices()
-        formatted = [
-            {
-                "name": v["ShortName"],
-                "friendly_name": v["FriendlyName"],
-                "locale": v["Locale"],
-                "gender": v["Gender"],
-            }
-            for v in voices
-        ]
-    except Exception as e:
-        print(f"list_voices fallback used: {e}")
-        formatted = FALLBACK_VOICES
+    global _VOICES_CACHE
+    if _VOICES_CACHE is None:
+        try:
+            voices = await edge_tts.list_voices()
+            _VOICES_CACHE = [
+                {
+                    "name": v["ShortName"],
+                    "friendly_name": v["FriendlyName"],
+                    "locale": v["Locale"],
+                    "gender": v["Gender"],
+                }
+                for v in voices
+            ]
+        except Exception as e:
+            print(f"list_voices fallback used: {e}")
+            formatted = FALLBACK_VOICES
+            if language_prefix:
+                formatted = [
+                    v for v in formatted if v["locale"].lower().startswith(language_prefix.lower())
+                ]
+            return formatted
 
+    formatted = _VOICES_CACHE
     if language_prefix:
         formatted = [
             v for v in formatted if v["locale"].lower().startswith(language_prefix.lower())
@@ -217,7 +238,7 @@ async def synthesize_with_timestamps(
         spoken_text = translate_text(spoken_text, target_lang)
 
     cache_key = hashlib.sha256(
-        f"v7|{spoken_text}|{language}|{voice}|{rate}|{pitch}".encode()
+        f"v8|{spoken_text}|{language}|{voice}|{rate}|{pitch}".encode()
     ).hexdigest()[:16]
     audio_path = AUDIO_DIR / f"{cache_key}.mp3"
     meta_path = AUDIO_DIR / f"{cache_key}.json"
@@ -232,11 +253,14 @@ async def synthesize_with_timestamps(
             "word_timestamps": meta["word_timestamps"],
         }
 
-    word_timestamps = []
+    word_events = []
+    sentence_events = []
     used_fallback = False
 
     try:
         kwargs = {"text": spoken_text, "voice": voice}
+        if _SUPPORTS_BOUNDARY:
+            kwargs["boundary"] = "WordBoundary"
         if rate and rate != "+0%":
             kwargs["rate"] = rate
         if pitch and pitch != "+0Hz":
@@ -247,11 +271,17 @@ async def synthesize_with_timestamps(
             async for chunk in communicate.stream():
                 if chunk["type"] == "audio":
                     f.write(chunk["data"])
-                elif chunk["type"] in ("WordBoundary", "SentenceBoundary"):
+                elif chunk["type"] == "WordBoundary":
                     start_ms = round(chunk["offset"] / 10_000, 2)
                     end_ms = round((chunk["offset"] + chunk["duration"]) / 10_000, 2)
-                    word_timestamps.append(
+                    word_events.append(
                         {"word": chunk["text"], "start_ms": start_ms, "end_ms": end_ms}
+                    )
+                elif chunk["type"] == "SentenceBoundary":
+                    start_ms = round(chunk["offset"] / 10_000, 2)
+                    dur_ms = round(chunk["duration"] / 10_000, 2)
+                    sentence_events.extend(
+                        estimate_word_timestamps(chunk["text"], dur_ms, offset_ms=start_ms)
                     )
 
         if not audio_path.exists() or audio_path.stat().st_size == 0:
@@ -262,6 +292,7 @@ async def synthesize_with_timestamps(
         synthesize_gtts_to_file(spoken_text, language, audio_path, rate=rate)
 
     duration_ms = get_mp3_duration_ms(audio_path)
+    word_timestamps = word_events or sentence_events
     if used_fallback or not word_timestamps:
         word_timestamps = estimate_word_timestamps(spoken_text, duration_ms)
     elif duration_ms <= 0 and word_timestamps:
