@@ -1,13 +1,15 @@
 {
   "info": {
     "name": "VoxStudio TTS API",
-    "schema": "[https://schema.getpostman.com/json/collection/v2.1.0/collection.json](https://schema.getpostman.com/json/collection/v2.1.0/collection.json)"
+    "description": "Full-stack Neural Text-to-Speech & 2-Speaker Podcast Studio REST API.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
     {
       "name": "Health Check",
       "request": {
         "method": "GET",
+        "header": [],
         "url": "{{base_url}}/api/health"
       }
     },
@@ -15,6 +17,7 @@
       "name": "Get Voices (English India)",
       "request": {
         "method": "GET",
+        "header": [],
         "url": "{{base_url}}/api/voices?language=en-IN"
       }
     },
@@ -30,7 +33,34 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"text\": \"Welcome to VoxStudio.\",\n  \"language\": \"en-IN\",\n  \"voice\": \"en-IN-NeerjaNeural\",\n  \"rate\": \"+0%\",\n  \"pitch\": \"+0Hz\",\n  \"auto_translate\": true\n}"
+          "raw": "{\n  \"text\": \"Welcome to VoxStudio.\",\n  \"language\": \"en-IN\",\n  \"voice\": \"en-IN-NeerjaNeural\",\n  \"rate\": \"+0%\",\n  \"pitch\": \"+0Hz\",\n  \"auto_translate\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/tts"
+      }
+    },
+    {
+      "name": "Generate Single Speech (Auto-Translate Hindi)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Welcome to VoxStudio neural speech synthesis.\",\n  \"language\": \"hi-IN\",\n  \"voice\": \"hi-IN-SwaraNeural\",\n  \"rate\": \"+0%\",\n  \"pitch\": \"+0Hz\",\n  \"auto_translate\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         },
         "url": "{{base_url}}/api/tts"
       }
@@ -47,15 +77,63 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"script\": \"Host: Welcome to VoxStudio!\\nGuest: Glad to be here.\",\n  \"language\": \"en-IN\",\n  \"host_voice\": \"en-IN-NeerjaNeural\",\n  \"guest_voice\": \"en-IN-PrabhatNeural\"\n}"
+          "raw": "{\n  \"script\": \"Host: Welcome to VoxStudio!\\nGuest: Glad to be here.\",\n  \"language\": \"en-IN\",\n  \"host_voice\": \"en-IN-NeerjaNeural\",\n  \"guest_voice\": \"en-IN-PrabhatNeural\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         },
         "url": "{{base_url}}/api/tts/podcast"
       }
     },
     {
-      "name": "Get History & Analytics",
+      "name": "Extract Text from Document (PDF/DOCX/TXT)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": ""
+            }
+          ]
+        },
+        "url": "{{base_url}}/api/extract"
+      }
+    },
+    {
+      "name": "Get Speech History",
       "request": {
         "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/history?favorites_only=false"
+      }
+    },
+    {
+      "name": "Toggle Favorite History Item",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": "{{base_url}}/api/history/1/favorite"
+      }
+    },
+    {
+      "name": "Delete History Item",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{base_url}}/api/history/1"
+      }
+    },
+    {
+      "name": "Get Analytics",
+      "request": {
+        "method": "GET",
+        "header": [],
         "url": "{{base_url}}/api/analytics"
       }
     }
@@ -63,7 +141,7 @@
   "variable": [
     {
       "key": "base_url",
-      "value": "[http://127.0.0.1:8000](http://127.0.0.1:8000)"
+      "value": "https://voxstudio-tts.onrender.com"
     }
   ]
 }
