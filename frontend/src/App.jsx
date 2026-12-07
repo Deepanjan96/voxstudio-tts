@@ -73,10 +73,13 @@ export default function App() {
   }, [favoritesOnly]);
 
   useEffect(() => {
+    let active = true;
     const fetchVoices = async () => {
       try {
         setError("");
+        setSelectedVoice("");
         const res = await axios.get(`/api/voices?language=${language}`);
+        if (!active) return;
         const list = res.data.voices || [];
         setVoices(list);
         if (list.length > 0) {
@@ -85,10 +88,14 @@ export default function App() {
           setGuestVoice(list[1]?.name || list[0].name);
         }
       } catch {
+        if (!active) return;
         setError("Could not load voices from backend.");
       }
     };
     fetchVoices();
+    return () => {
+      active = false;
+    };
   }, [language]);
 
   useEffect(() => {
@@ -137,16 +144,17 @@ export default function App() {
 
   const handleGenerate = async () => {
     setLoading(true);
-    setError("");
     try {
+      setError("");
       if (mode === "single") {
         if (!text.trim()) throw new Error("Please enter some text first.");
+        const effectiveVoice = selectedVoice || voices[0]?.name || "";
         const rateStr = `${rate >= 0 ? "+" : ""}${rate}%`;
         const pitchStr = `${pitch >= 0 ? "+" : ""}${pitch}Hz`;
         const res = await axios.post("/api/tts", {
           text,
           language,
-          voice: selectedVoice,
+          voice: effectiveVoice,
           rate: rateStr,
           pitch: pitchStr,
         });
@@ -158,8 +166,8 @@ export default function App() {
         const res = await axios.post("/api/tts/podcast", {
           script: podcastScript,
           language,
-          host_voice: hostVoice,
-          guest_voice: guestVoice,
+          host_voice: hostVoice || voices[0]?.name || "",
+          guest_voice: guestVoice || voices[1]?.name || voices[0]?.name || "",
         });
         setAudioUrl(res.data.audio_url);
         setTimestamps(res.data.word_timestamps || []);
