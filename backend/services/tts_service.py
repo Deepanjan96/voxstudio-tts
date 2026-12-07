@@ -5,7 +5,7 @@ import urllib.request
 from pathlib import Path
 import edge_tts
 
-AUDIO_DIR = Path("/kaggle/working/voxstudio-tts/backend/generated_audio")
+AUDIO_DIR = Path(__file__).resolve().parent.parent / "generated_audio"
 AUDIO_DIR.mkdir(parents=True, exist_ok=True)
 
 def translate_text(text: str, target_lang: str) -> str:
