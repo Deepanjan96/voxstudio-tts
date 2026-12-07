@@ -19,6 +19,92 @@ const SAMPLE_PODCAST = `Host: Welcome back to VoxStudio! Today we're testing mul
 Guest: Thanks for having me! Both of our voices are stitched automatically into one seamless MP3.
 Host: Just type Host and Guest lines, pick any two voices, and hit generate.`;
 
+const decodeHtml = (str) => {
+  const el = document.createElement("textarea");
+  el.innerHTML = str;
+  return el.value;
+};
+
+const splitForTranslation = (input, maxLen = 350) => {
+  const cleaned = input.replace(/→/g, " to ").replace(/←/g, " from ");
+  const chunks = [];
+  for (const rawPara of cleaned.split("\n")) {
+    const para = rawPara.trim();
+    if (!para) continue;
+    if (para.length <= maxLen) {
+      chunks.push(para);
+      continue;
+    }
+    const sentences = para.split(/(?<=[.!?])\s+/);
+    let current = "";
+    for (let sent of sentences) {
+      if ((current + " " + sent).trim().length <= maxLen) {
+        current = (current + " " + sent).trim();
+      } else {
+        if (current) chunks.push(current);
+        while (sent.length > maxLen) {
+          let splitAt = sent.lastIndexOf(" ", maxLen);
+          if (splitAt <= 0) splitAt = maxLen;
+          chunks.push(sent.slice(0, splitAt).trim());
+          sent = sent.slice(splitAt).trim();
+        }
+        current = sent;
+      }
+    }
+    if (current) chunks.push(current);
+  }
+  return chunks.length ? chunks : [cleaned];
+};
+
+const translateInBrowser = async (input, langCode) => {
+  const targetLang = langCode.split("-")[0].toLowerCase();
+  if (!input.trim() || targetLang === "en") {
+    return { translatedText: input, didTranslate: false };
+  }
+
+  const nonAsciiCount = (input.match(/[^\x00-\x7F]/g) || []).length;
+  if (
+    nonAsciiCount / input.length > 0.3 &&
+    ["hi", "bn", "mr", "gu", "ta"].includes(targetLang)
+  ) {
+    return { translatedText: input, didTranslate: true };
+  }
+
+  try {
+    const chunks = splitForTranslation(input, 350);
+    const out = [];
+    let anyTranslated = false;
+
+    for (const chunk of chunks) {
+      const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(
+        chunk
+      )}&langpair=${encodeURIComponent(`en|${targetLang}`)}&de=voxstudio.app@gmail.com`;
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const data = await resp.json();
+      const raw = data?.responseData?.translatedText;
+
+      if (
+        data?.responseStatus === 200 &&
+        !data?.quotaFinished &&
+        raw &&
+        !raw.toUpperCase().includes("MYMEMORY WARNING")
+      ) {
+        const decoded = decodeHtml(raw).trim();
+        out.push(decoded);
+        if (decoded.toLowerCase() !== chunk.trim().toLowerCase()) {
+          anyTranslated = true;
+        }
+      } else {
+        out.push(chunk);
+      }
+    }
+    return { translatedText: out.join("\n"), didTranslate: anyTranslated };
+  } catch {
+    return { translatedText: input, didTranslate: false };
+  }
+};
+
 export default function App() {
   const [mode, setMode] = useState("single");
   const [text, setText] = useState(
@@ -151,20 +237,38 @@ export default function App() {
         const effectiveVoice = selectedVoice || voices[0]?.name || "";
         const rateStr = `${rate >= 0 ? "+" : ""}${rate}%`;
         const pitchStr = `${pitch >= 0 ? "+" : ""}${pitch}Hz`;
+
+        const { translatedText, didTranslate } = await translateInBrowser(text, language);
+
         const res = await axios.post("/api/tts", {
-          text,
+          text: translatedText,
           language,
           voice: effectiveVoice,
           rate: rateStr,
           pitch: pitchStr,
+          auto_translate: !didTranslate,
         });
         setAudioUrl(res.data.audio_url);
         setTimestamps(res.data.word_timestamps || []);
         setCached(res.data.cached);
       } else {
         if (!podcastScript.trim()) throw new Error("Please enter a podcast script.");
+
+        const lines = podcastScript.split("\n");
+        const translatedLines = [];
+        for (const line of lines) {
+          const match = line.match(/^(host|guest)\s*:\s*(.*)$/i);
+          if (match && match[2].trim()) {
+            const { translatedText } = await translateInBrowser(match[2], language);
+            translatedLines.push(`${match[1]}: ${translatedText}`);
+          } else if (line.trim()) {
+            const { translatedText } = await translateInBrowser(line, language);
+            translatedLines.push(translatedText);
+          }
+        }
+
         const res = await axios.post("/api/tts/podcast", {
-          script: podcastScript,
+          script: translatedLines.join("\n"),
           language,
           host_voice: hostVoice || voices[0]?.name || "",
           guest_voice: guestVoice || voices[1]?.name || voices[0]?.name || "",
@@ -408,8 +512,8 @@ export default function App() {
         >
           {loading
             ? mode === "single"
-              ? "Generating Neural Audio..."
-              : "Stitching 2-Speaker Podcast..."
+              ? "Translating & Generating Audio..."
+              : "Translating & Stitching Podcast..."
             : mode === "single"
             ? "Generate Speech"
             : "Generate 2-Speaker Podcast"}
