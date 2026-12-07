@@ -2,7 +2,7 @@ import sqlite3
 from pathlib import Path
 from datetime import datetime
 
-DB_PATH = Path("/kaggle/working/voxstudio-tts/backend/voxstudio.db")
+DB_PATH = Path(__file__).resolve().parent.parent / "voxstudio.db"
 
 def init_db():
     with sqlite3.connect(DB_PATH) as conn:
