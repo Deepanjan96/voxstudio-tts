@@ -5,12 +5,28 @@ A full-stack Text-to-Speech web application built with **React + Tailwind CSS** 
 ## Live Links
 - **Live App:** https://voxstudio-tts.onrender.com
 - **Interactive API Docs (Swagger):** https://voxstudio-tts.onrender.com/docs
+- **Project Demo Videos:** https://drive.google.com/drive/folders/1otPGBcZ3ZH9bPth1YGcQudI4yKJSc05_?usp=sharing
 - **GitHub Repository:** https://github.com/Deepanjan96/voxstudio-tts
 
 > **Note:** Hosted on Render's free tier—if the instance has spun down from inactivity, the first request may take ~50 seconds to wake up.
 
+## Submission Deliverables
+
+| # | Deliverable | Link / Location |
+| :--- | :--- | :--- |
+| 1 | **Source Code** | [`frontend/`](frontend/) & [`backend/`](backend/) |
+| 2 | **GitHub Repository** | [github.com/Deepanjan96/voxstudio-tts](https://github.com/Deepanjan96/voxstudio-tts) |
+| 3 | **README Documentation** | [`README.md`](README.md) (this page) |
+| 4 | **Database Schema** | [SQLite Schema Section](#database-schema-sqlite) |
+| 5 | **API Documentation** | [Swagger UI (Live)](https://voxstudio-tts.onrender.com/docs) • [Endpoints Table](#api-endpoints) |
+| 6 | **UI Screenshots** | [`screenshots/`](screenshots/) • [Embedded Below](#ui-screenshots) |
+| 7 | **Deployment URL** | [https://voxstudio-tts.onrender.com](https://voxstudio-tts.onrender.com) |
+| 8 | **Postman Collection** | [`postman/`](postman/) |
+| 9 | **Project Presentation** | [`docs/`](docs/) |
+| 10 | **Project Demonstration** | [Watch Demo Videos (Google Drive)](https://drive.google.com/drive/folders/1otPGBcZ3ZH9bPth1YGcQudI4yKJSc05_?usp=sharing) |
+
 ## Key Features
-- **Neural Multi-Language TTS:** Supports English, Hindi, Bengali, Marathi, Gujarati, Tamil, Spanish, French, and German with adjustable speed and pitch.
+- **Neural Multi-Language TTS:** Supports English (India/US), Hindi, Bengali, Marathi, Gujarati, Tamil, Spanish, French, and German with adjustable speed and pitch.
 - **Auto-Translation:** Automatically translates input text into the target voice's language prior to synthesis.
 - **Live Karaoke Word Sync:** Captures word-boundary timestamps (`WordBoundary`) and syncs playback on an interactive `wavesurfer.js` waveform—click any word to seek immediately.
 - **2-Speaker Podcast Studio:** Converts `Host:` and `Guest:` scripts into a multi-voice conversation stitched with natural pauses into a single downloadable MP3.
@@ -22,6 +38,8 @@ A full-stack Text-to-Speech web application built with **React + Tailwind CSS** 
 - `frontend/` — React (Vite) + Tailwind CSS + WaveSurfer.js (`src/App.jsx`)
 - `backend/` — Python FastAPI REST API (`main.py`, `schemas/tts_schema.py`, `services/`)
 - `postman/` — Exported Postman API Collection
+- `docs/` — Project Presentation (`.pptx`)
+- `screenshots/` — UI Screenshots
 - `requirements.txt` — Python dependencies
 
 ## Database Schema (SQLite)
@@ -44,6 +62,8 @@ Table: `history`
 | `POST` | `/api/tts/podcast` | Stitch 2-speaker Host/Guest MP3 + word timestamps |
 | `POST` | `/api/extract` | Extract text from uploaded PDF, DOCX, or TXT |
 | `GET` | `/api/history` | Retrieve saved speech history & favorites |
+| `PATCH` | `/api/history/{id}/favorite` | Toggle favourite status for a saved audio clip |
+| `DELETE` | `/api/history/{id}` | Delete a saved clip from history |
 | `GET` | `/api/analytics` | Fetch total clips, podcasts, favorites, and top language |
 
 ## Local Setup
