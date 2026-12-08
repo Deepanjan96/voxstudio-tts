@@ -52,17 +52,14 @@ Table: `history`
 
 ## UI Screenshots
 
-### Single Voice Interface
-![Single Voice UI](screenshots/UI_single.png)
+### Single Voice — English (India) & Live Word Sync
+![Single Voice English India](screenshots/Sing_En_IN.jpeg)
 
-### English (India) — Live Word Highlighting
-![English India Output](screenshots/Eng_IN.png)
+### Single Voice — Auto-Translation (Bengali)
+![Single Voice Bengali](screenshots/Sing_Beng.jpeg)
 
-### Auto-Translation — Bengali
-![Bengali Translation Output](screenshots/Bengali.png)
+### 2-Speaker Podcast Studio — English (India)
+![2-Speaker Podcast English India](screenshots/Dual_En_IN.jpeg)
 
-### Auto-Translation — Hindi
-![Hindi Translation Output](screenshots/Hindi.png)
-
-### 2-Speaker Podcast Studio
-![2-Speaker Podcast UI](screenshots/UI_dual.png)
+### 2-Speaker Podcast Studio — Auto-Translation (Bengali)
+![2-Speaker Podcast Bengali](screenshots/Dual_Beng.jpeg)
