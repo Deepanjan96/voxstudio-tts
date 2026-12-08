@@ -3,16 +3,16 @@ import axios from "axios";
 import WaveSurfer from "wavesurfer.js";
 
 const LANGUAGES = [
-  { code: "en-IN", label: "English (India)" },
-  { code: "en-US", label: "English (US)" },
-  { code: "hi-IN", label: "Hindi" },
-  { code: "bn-IN", label: "Bengali" },
-  { code: "mr-IN", label: "Marathi" },
-  { code: "gu-IN", label: "Gujarati" },
-  { code: "ta-IN", label: "Tamil" },
-  { code: "es-ES", label: "Spanish" },
-  { code: "fr-FR", label: "French" },
-  { code: "de-DE", label: "German" },
+  { code: "en-IN", label: "English (India)", tag: "EN" },
+  { code: "en-US", label: "English (US)", tag: "US" },
+  { code: "hi-IN", label: "Hindi", tag: "हि" },
+  { code: "bn-IN", label: "Bengali", tag: "বা" },
+  { code: "mr-IN", label: "Marathi", tag: "म" },
+  { code: "gu-IN", label: "Gujarati", tag: "ગુ" },
+  { code: "ta-IN", label: "Tamil", tag: "த" },
+  { code: "es-ES", label: "Spanish", tag: "ES" },
+  { code: "fr-FR", label: "French", tag: "FR" },
+  { code: "de-DE", label: "German", tag: "DE" },
 ];
 
 const SINGLE_PRESETS = [
@@ -244,14 +244,14 @@ export default function App() {
 
     const ws = WaveSurfer.create({
       container: waveformRef.current,
-      waveColor: "#334155",
-      progressColor: "#818cf8",
+      waveColor: "#2e3148",
+      progressColor: "#c084fc",
       cursorColor: "#22d3ee",
       cursorWidth: 2,
       barWidth: 3,
       barGap: 2.5,
-      barRadius: 4,
-      height: 80,
+      barRadius: 6,
+      height: 82,
       url: audioUrl,
     });
 
@@ -394,57 +394,117 @@ export default function App() {
   const estReadSec = Math.max(1, Math.round(wordCount / 2.5));
 
   return (
-    <div className="min-h-screen bg-[#02050f] text-slate-100 relative overflow-x-hidden selection:bg-indigo-500/40 selection:text-white">
-      {/* Custom Studio Keyframes */}
+    <div className="min-h-screen bg-[#04040a] text-slate-100 relative overflow-x-hidden selection:bg-fuchsia-500/40 selection:text-white">
+      {/* Luxury Studio CSS */}
       <style>{`
         @keyframes eqBounce {
-          0%, 100% { transform: scaleY(0.32); }
+          0%, 100% { transform: scaleY(0.28); }
           50% { transform: scaleY(1); }
         }
-        @keyframes floatGlow {
+        @keyframes auroraDrift {
           0%, 100% { transform: translate(0px, 0px) scale(1); }
-          50% { transform: translate(18px, -14px) scale(1.06); }
+          50% { transform: translate(24px, -18px) scale(1.08); }
+        }
+        @keyframes orbSpin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        @keyframes shimmerSweep {
+          0% { transform: translateX(-120%) skewX(-20deg); }
+          100% { transform: translateX(220%) skewX(-20deg); }
         }
         .eq-bar {
           transform-origin: bottom;
-          animation: eqBounce 0.85s ease-in-out infinite;
+          animation: eqBounce 0.78s ease-in-out infinite;
         }
-        .studio-grid {
-          background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
-          background-size: 26px 26px;
+        .orb-spin {
+          animation: orbSpin 8s linear infinite;
+        }
+        .cta-shimmer::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+          width: 45%;
+          background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
+          transform: translateX(-120%) skewX(-20deg);
+        }
+        .cta-shimmer:hover::after {
+          animation: shimmerSweep 0.85s ease-out;
+        }
+        .velvet-grid {
+          background-image:
+            linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+          background-size: 42px 42px;
+        }
+        input[type="range"].studio-slider {
+          -webkit-appearance: none;
+          appearance: none;
+          height: 6px;
+          border-radius: 999px;
+          background: linear-gradient(90deg, #1e1b4b, #3b0764);
+          outline: none;
+        }
+        input[type="range"].studio-slider::-webkit-slider-thumb {
+          -webkit-appearance: none;
+          appearance: none;
+          width: 16px;
+          height: 16px;
+          border-radius: 999px;
+          background: linear-gradient(135deg, #e879f9, #818cf8);
+          border: 2px solid #ffffff;
+          box-shadow: 0 0 14px rgba(217, 70, 239, 0.75);
+          cursor: pointer;
+          transition: transform 0.15s ease;
+        }
+        input[type="range"].studio-slider::-webkit-slider-thumb:hover {
+          transform: scale(1.18);
+        }
+        .custom-scroll::-webkit-scrollbar {
+          width: 5px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+          background: transparent;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+          background: rgba(148, 163, 184, 0.2);
+          border-radius: 999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+          background: rgba(192, 132, 252, 0.45);
         }
       `}</style>
 
-      {/* Ambient Aurora + Subtle Dot Grid */}
+      {/* Velvet Aurora Backdrop */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute inset-0 studio-grid opacity-40" />
+        <div className="absolute inset-0 velvet-grid opacity-70" />
         <div
-          className="absolute -top-44 -left-32 h-[32rem] w-[32rem] rounded-full bg-indigo-600/20 blur-[130px]"
-          style={{ animation: "floatGlow 14s ease-in-out infinite" }}
+          className="absolute -top-48 -left-36 h-[34rem] w-[34rem] rounded-full bg-fuchsia-600/20 blur-[140px]"
+          style={{ animation: "auroraDrift 15s ease-in-out infinite" }}
         />
         <div
-          className="absolute top-1/3 -right-40 h-[30rem] w-[30rem] rounded-full bg-violet-600/18 blur-[130px]"
-          style={{ animation: "floatGlow 18s ease-in-out infinite reverse" }}
+          className="absolute top-1/4 -right-40 h-[34rem] w-[34rem] rounded-full bg-indigo-600/22 blur-[145px]"
+          style={{ animation: "auroraDrift 19s ease-in-out infinite reverse" }}
         />
-        <div className="absolute -bottom-32 left-1/3 h-[24rem] w-[34rem] rounded-full bg-cyan-500/12 blur-[130px]" />
+        <div className="absolute -bottom-36 left-1/3 h-[26rem] w-[36rem] rounded-full bg-cyan-500/12 blur-[140px]" />
       </div>
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8 space-y-6">
-        {/* Top Studio Navbar */}
-        <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-900/55 backdrop-blur-2xl border border-white/[0.09] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_20px_50px_rgba(0,0,0,0.45)] rounded-2xl px-5 py-4">
+        {/* Luxury Top Studio Header */}
+        <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[#0b0c18]/75 backdrop-blur-2xl border border-white/[0.1] shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_24px_60px_rgba(0,0,0,0.6)] rounded-3xl px-6 py-4">
           <div className="flex items-center gap-4">
-            {/* Glowing Brand Emblem */}
-            <div className="relative h-12 w-12 rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-400 p-[1.5px] shadow-lg shadow-indigo-500/35 shrink-0">
-              <div className="h-full w-full rounded-[14.5px] bg-[#060b19] flex items-center justify-center gap-[3px]">
-                {[0.55, 0.95, 0.7, 1, 0.5].map((h, i) => (
+            {/* Neon Brand Core */}
+            <div className="relative h-12 w-12 rounded-2xl bg-gradient-to-br from-fuchsia-500 via-indigo-500 to-cyan-400 p-[1.5px] shadow-[0_0_25px_rgba(192,132,252,0.45)] shrink-0">
+              <div className="h-full w-full rounded-[14.5px] bg-[#070712] flex items-center justify-center gap-[3px]">
+                {[0.5, 0.95, 0.65, 1, 0.45].map((h, i) => (
                   <span
                     key={i}
-                    className={`w-[3px] rounded-full bg-gradient-to-t from-indigo-500 to-cyan-300 ${
+                    className={`w-[3px] rounded-full bg-gradient-to-t from-fuchsia-500 via-indigo-400 to-cyan-300 ${
                       isPlaying ? "eq-bar" : ""
                     }`}
                     style={{
                       height: `${Math.round(h * 22)}px`,
-                      animationDelay: `${i * 0.14}s`,
+                      animationDelay: `${i * 0.13}s`,
                     }}
                   />
                 ))}
@@ -453,12 +513,20 @@ export default function App() {
 
             <div>
               <div className="flex items-center gap-2.5 flex-wrap">
-                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-white via-indigo-200 to-cyan-200 bg-clip-text text-transparent">
+                <h1 className="text-2xl sm:text-3xl font-black tracking-tight bg-gradient-to-r from-white via-fuchsia-200 to-cyan-200 bg-clip-text text-transparent">
                   VoxStudio
                 </h1>
-                <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest bg-emerald-500/10 text-emerald-300 border border-emerald-400/25 px-2.5 py-0.5 rounded-full">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  Live Neural Studio
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] bg-fuchsia-500/10 text-fuchsia-200 border border-fuchsia-400/25 px-2.5 py-0.5 rounded-full">
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      loading
+                        ? "bg-amber-400 animate-ping"
+                        : isPlaying
+                        ? "bg-cyan-400 animate-pulse"
+                        : "bg-emerald-400 animate-pulse"
+                    }`}
+                  />
+                  {loading ? "Synthesizing" : isPlaying ? `Playing • ${playbackRate}x` : "Neural Studio"}
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-slate-400 mt-0.5">
@@ -467,14 +535,14 @@ export default function App() {
             </div>
           </div>
 
-          {/* Segmented Mode Switcher */}
-          <div className="flex bg-slate-950/90 border border-white/[0.08] rounded-xl p-1.5 self-start md:self-auto shadow-inner">
+          {/* Glass Segmented Mode Switcher */}
+          <div className="flex bg-[#05050d] border border-white/[0.08] rounded-2xl p-1.5 self-start md:self-auto shadow-inner">
             <button
               onClick={() => setMode("single")}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer transition-all ${
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer transition-all duration-200 ${
                 mode === "single"
-                  ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-lg shadow-indigo-500/35"
-                  : "text-slate-400 hover:text-slate-200"
+                  ? "bg-gradient-to-r from-fuchsia-600 via-indigo-600 to-violet-600 text-white shadow-[0_0_20px_rgba(168,85,247,0.45)]"
+                  : "text-slate-400 hover:text-white"
               }`}
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -486,10 +554,10 @@ export default function App() {
             </button>
             <button
               onClick={() => setMode("podcast")}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer transition-all ${
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer transition-all duration-200 ${
                 mode === "podcast"
-                  ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-lg shadow-indigo-500/35"
-                  : "text-slate-400 hover:text-slate-200"
+                  ? "bg-gradient-to-r from-fuchsia-600 via-indigo-600 to-violet-600 text-white shadow-[0_0_20px_rgba(168,85,247,0.45)]"
+                  : "text-slate-400 hover:text-white"
               }`}
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -503,15 +571,16 @@ export default function App() {
           </div>
         </header>
 
-        {/* Analytics KPI Strip */}
+        {/* Glass KPI Ribbon */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {[
             {
               label: "Total Audio Clips",
               value: stats.total_generated,
-              valueClass: "text-white",
-              borderHover: "hover:border-indigo-400/40",
-              iconBg: "bg-indigo-500/15 text-indigo-400",
+              accent: "from-fuchsia-500/20 to-indigo-500/5",
+              text: "text-white",
+              ring: "hover:border-fuchsia-400/40",
+              iconCls: "bg-fuchsia-500/15 text-fuchsia-300",
               icon: (
                 <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                   <path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4" />
@@ -521,9 +590,10 @@ export default function App() {
             {
               label: "Podcasts Created",
               value: stats.podcasts_created,
-              valueClass: "text-emerald-400",
-              borderHover: "hover:border-emerald-400/40",
-              iconBg: "bg-emerald-500/15 text-emerald-400",
+              accent: "from-emerald-500/20 to-teal-500/5",
+              text: "text-emerald-300",
+              ring: "hover:border-emerald-400/40",
+              iconCls: "bg-emerald-500/15 text-emerald-300",
               icon: (
                 <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
@@ -534,9 +604,10 @@ export default function App() {
             {
               label: "Favourites",
               value: stats.favorites_count,
-              valueClass: "text-amber-400",
-              borderHover: "hover:border-amber-400/40",
-              iconBg: "bg-amber-500/15 text-amber-400",
+              accent: "from-amber-500/20 to-orange-500/5",
+              text: "text-amber-300",
+              ring: "hover:border-amber-400/40",
+              iconCls: "bg-amber-500/15 text-amber-300",
               icon: (
                 <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
@@ -546,9 +617,10 @@ export default function App() {
             {
               label: "Top Language",
               value: stats.top_language,
-              valueClass: "text-cyan-300",
-              borderHover: "hover:border-cyan-400/40",
-              iconBg: "bg-cyan-500/15 text-cyan-400",
+              accent: "from-cyan-500/20 to-indigo-500/5",
+              text: "text-cyan-300",
+              ring: "hover:border-cyan-400/40",
+              iconCls: "bg-cyan-500/15 text-cyan-300",
               icon: (
                 <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="12" cy="12" r="10" />
@@ -559,48 +631,49 @@ export default function App() {
           ].map((kpi) => (
             <div
               key={kpi.label}
-              className={`bg-slate-900/55 backdrop-blur-xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ${kpi.borderHover} rounded-2xl p-4 transition-all duration-200 hover:-translate-y-0.5`}
+              className={`relative overflow-hidden bg-[#0b0c18]/70 backdrop-blur-xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] ${kpi.ring} rounded-2xl p-4 transition-all duration-300 hover:-translate-y-0.5`}
             >
-              <div className="flex items-center justify-between">
+              <div className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${kpi.accent} opacity-50`} />
+              <div className="relative flex items-center justify-between">
                 <p className="text-xs font-medium text-slate-400">{kpi.label}</p>
-                <span className={`h-8 w-8 rounded-xl ${kpi.iconBg} flex items-center justify-center`}>
+                <span className={`h-8 w-8 rounded-xl ${kpi.iconCls} flex items-center justify-center`}>
                   {kpi.icon}
                 </span>
               </div>
-              <p className={`mt-2.5 text-2xl font-bold tracking-tight ${kpi.valueClass}`}>
+              <p className={`relative mt-2.5 text-2xl font-extrabold tracking-tight ${kpi.text}`}>
                 {kpi.value}
               </p>
             </div>
           ))}
         </div>
 
-        {/* Main Studio Grid */}
+        {/* Main Workstation Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Left 8 Columns: Script + Controls + Audio Deck */}
+          {/* Left 8 Columns */}
           <div className="lg:col-span-8 space-y-6">
-            {/* Script Editor Card */}
-            <section className="bg-slate-900/60 backdrop-blur-2xl border border-white/[0.09] shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_18px_40px_rgba(0,0,0,0.35)] rounded-2xl p-5 sm:p-6 space-y-4">
+            {/* Script & Document Card */}
+            <section className="bg-[#0b0c18]/75 backdrop-blur-2xl border border-white/[0.09] shadow-[inset_0_1px_0_rgba(255,255,255,0.09),0_20px_50px_rgba(0,0,0,0.45)] rounded-3xl p-5 sm:p-6 space-y-4">
               <div className="flex flex-wrap justify-between items-start gap-3">
                 <div>
-                  <h2 className="text-base font-semibold text-white">
+                  <h2 className="text-base font-bold text-white tracking-tight">
                     {mode === "single" ? "Script & Document Studio" : "2-Speaker Podcast Script"}
                   </h2>
                   <p className="text-xs text-slate-400 mt-0.5">
                     {mode === "single"
-                      ? "Type directly, pick a quick preset, or upload a PDF / DOCX / TXT file"
-                      : "Prefix dialogue turns with Host: and Guest: on separate lines"}
+                      ? "Write, pick a curated preset, or drop in a PDF / DOCX / TXT file"
+                      : "Prefix each turn with Host: or Guest: for automatic dual-voice stitching"}
                   </p>
                 </div>
 
                 <div className="flex items-center gap-2">
                   {mode === "single" && (
-                    <label className="inline-flex items-center gap-2 bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/30 text-indigo-200 text-xs font-semibold px-3.5 py-2 rounded-xl cursor-pointer transition">
+                    <label className="inline-flex items-center gap-2 bg-fuchsia-500/15 hover:bg-fuchsia-500/25 border border-fuchsia-400/30 text-fuchsia-200 text-xs font-semibold px-3.5 py-2 rounded-xl cursor-pointer transition">
                       <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                         <polyline points="17 8 12 3 7 8" />
                         <line x1="12" x2="12" y1="3" y2="15" />
                       </svg>
-                      {uploading ? "Extracting..." : "Upload Document"}
+                      {uploading ? "Extracting..." : "Upload File"}
                       <input
                         type="file"
                         accept=".pdf,.docx,.txt"
@@ -611,24 +684,24 @@ export default function App() {
                   )}
                   <button
                     onClick={() => (mode === "single" ? setText("") : setPodcastScript(""))}
-                    className="text-xs font-medium text-slate-400 hover:text-rose-300 bg-slate-800/70 hover:bg-rose-500/15 border border-white/[0.06] hover:border-rose-500/30 px-3 py-2 rounded-xl cursor-pointer transition"
+                    className="text-xs font-medium text-slate-400 hover:text-rose-300 bg-white/[0.04] hover:bg-rose-500/15 border border-white/[0.07] hover:border-rose-500/30 px-3 py-2 rounded-xl cursor-pointer transition"
                   >
                     Clear
                   </button>
                 </div>
               </div>
 
-              {/* 1-Click Preset Chips */}
+              {/* Curated Preset Chips */}
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mr-1">
-                  Quick Try:
+                <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-slate-500 mr-1">
+                  Presets
                 </span>
                 {mode === "single"
                   ? SINGLE_PRESETS.map((preset) => (
                       <button
                         key={preset.label}
                         onClick={() => setText(preset.text)}
-                        className="text-xs bg-slate-950/80 hover:bg-indigo-500/20 text-slate-300 hover:text-indigo-200 border border-white/[0.08] hover:border-indigo-400/40 px-3 py-1 rounded-full cursor-pointer transition"
+                        className="text-xs bg-white/[0.03] hover:bg-fuchsia-500/20 text-slate-300 hover:text-fuchsia-100 border border-white/[0.08] hover:border-fuchsia-400/40 px-3 py-1 rounded-full cursor-pointer transition"
                       >
                         ✦ {preset.label}
                       </button>
@@ -637,7 +710,7 @@ export default function App() {
                       <button
                         key={preset.label}
                         onClick={() => setPodcastScript(preset.script)}
-                        className="text-xs bg-slate-950/80 hover:bg-emerald-500/20 text-slate-300 hover:text-emerald-200 border border-white/[0.08] hover:border-emerald-400/40 px-3 py-1 rounded-full cursor-pointer transition"
+                        className="text-xs bg-white/[0.03] hover:bg-emerald-500/20 text-slate-300 hover:text-emerald-100 border border-white/[0.08] hover:border-emerald-400/40 px-3 py-1 rounded-full cursor-pointer transition"
                       >
                         ✦ {preset.label}
                       </button>
@@ -651,39 +724,39 @@ export default function App() {
                 onKeyDown={handleKeyDown}
                 placeholder={
                   mode === "single"
-                    ? "Enter text to synthesize..."
-                    : "Host: Welcome to the show!\nGuest: Happy to be here!"
+                    ? "Enter text to transform into neural speech..."
+                    : "Host: Welcome to the show!\nGuest: Thrilled to be here!"
                 }
                 onChange={(e) =>
                   mode === "single" ? setText(e.target.value) : setPodcastScript(e.target.value)
                 }
-                className="w-full bg-[#040814] border border-slate-800/90 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/25 rounded-xl p-4 text-sm sm:text-base leading-relaxed text-slate-100 placeholder-slate-600 focus:outline-none transition resize-y"
+                className="w-full bg-[#05050d] border border-white/[0.08] focus:border-fuchsia-500/70 focus:ring-2 focus:ring-fuchsia-500/20 rounded-2xl p-4 text-sm sm:text-base leading-relaxed text-slate-100 placeholder-slate-600 focus:outline-none transition resize-y custom-scroll"
               />
 
-              {/* Footer Metrics + Capacity Bar */}
+              {/* Metrics + Neon Capacity Bar */}
               <div className="space-y-2">
                 <div className="flex flex-wrap justify-between items-center gap-2 text-xs text-slate-400">
                   <div className="flex items-center gap-2.5 flex-wrap">
-                    <span className="bg-slate-950/90 border border-white/[0.06] px-2.5 py-1 rounded-lg">
-                      Words: <strong className="text-slate-200">{wordCount}</strong>
+                    <span className="bg-[#05050d] border border-white/[0.06] px-2.5 py-1 rounded-lg">
+                      Words: <strong className="text-white">{wordCount}</strong>
                     </span>
-                    <span className="bg-slate-950/90 border border-white/[0.06] px-2.5 py-1 rounded-lg">
-                      Est. audio: <strong className="text-slate-200">~{estReadSec}s</strong>
+                    <span className="bg-[#05050d] border border-white/[0.06] px-2.5 py-1 rounded-lg">
+                      Est. audio: <strong className="text-white">~{estReadSec}s</strong>
                     </span>
                     <span className="hidden sm:inline text-slate-500">
-                      Tip: Press <kbd className="px-1.5 py-0.5 text-[10px] bg-slate-800 border border-white/10 rounded text-slate-300">Ctrl</kbd> + <kbd className="px-1.5 py-0.5 text-[10px] bg-slate-800 border border-white/10 rounded text-slate-300">Enter</kbd> to generate
+                      <kbd className="px-1.5 py-0.5 text-[10px] bg-white/[0.06] border border-white/10 rounded text-slate-300">Ctrl</kbd> + <kbd className="px-1.5 py-0.5 text-[10px] bg-white/[0.06] border border-white/10 rounded text-slate-300">Enter</kbd> to generate
                     </span>
                   </div>
                   <span className="font-mono text-slate-400">
                     {activeText.length.toLocaleString()} / {maxChars.toLocaleString()}
                   </span>
                 </div>
-                <div className="h-1.5 w-full bg-slate-950 rounded-full overflow-hidden border border-white/[0.04]">
+                <div className="h-1.5 w-full bg-[#05050d] rounded-full overflow-hidden border border-white/[0.05]">
                   <div
                     className={`h-full rounded-full transition-all duration-300 ${
                       charPct > 90
                         ? "bg-rose-500"
-                        : "bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-400"
+                        : "bg-gradient-to-r from-fuchsia-500 via-indigo-500 to-cyan-400"
                     }`}
                     style={{ width: `${charPct}%` }}
                   />
@@ -692,18 +765,18 @@ export default function App() {
             </section>
 
             {/* Voice & Prosody Mixer */}
-            <section className="bg-slate-900/60 backdrop-blur-2xl border border-white/[0.09] shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_18px_40px_rgba(0,0,0,0.35)] rounded-2xl p-5 sm:p-6 space-y-5">
+            <section className="bg-[#0b0c18]/75 backdrop-blur-2xl border border-white/[0.09] shadow-[inset_0_1px_0_rgba(255,255,255,0.09),0_20px_50px_rgba(0,0,0,0.45)] rounded-3xl p-5 sm:p-6 space-y-5">
               <div className="flex items-center justify-between">
-                <h2 className="text-base font-semibold text-white">Voice & Language Mixer</h2>
+                <h2 className="text-base font-bold text-white tracking-tight">Voice & Prosody Mixer</h2>
                 {mode === "single" && (rate !== 0 || pitch !== 0) && (
                   <button
                     onClick={() => {
                       setRate(0);
                       setPitch(0);
                     }}
-                    className="text-xs font-medium text-indigo-300 hover:text-indigo-200 cursor-pointer"
+                    className="text-xs font-semibold text-fuchsia-300 hover:text-fuchsia-200 cursor-pointer"
                   >
-                    Reset Speed & Pitch
+                    Reset Dials
                   </button>
                 )}
               </div>
@@ -716,11 +789,11 @@ export default function App() {
                   <select
                     value={language}
                     onChange={(e) => setLanguage(e.target.value)}
-                    className="w-full bg-[#040814] border border-slate-800 hover:border-slate-700 focus:border-indigo-500 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none transition"
+                    className="w-full bg-[#05050d] border border-white/[0.09] hover:border-white/20 focus:border-fuchsia-500 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none transition"
                   >
                     {LANGUAGES.map((l) => (
                       <option key={l.code} value={l.code}>
-                        {l.label}
+                        [{l.tag}] {l.label}
                       </option>
                     ))}
                   </select>
@@ -735,7 +808,7 @@ export default function App() {
                       <select
                         value={selectedVoice}
                         onChange={(e) => setSelectedVoice(e.target.value)}
-                        className="w-full bg-[#040814] border border-slate-800 hover:border-slate-700 focus:border-indigo-500 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none transition"
+                        className="w-full bg-[#05050d] border border-white/[0.09] hover:border-white/20 focus:border-fuchsia-500 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none transition"
                       >
                         {voices.map((v) => (
                           <option key={v.name} value={v.name}>
@@ -745,10 +818,10 @@ export default function App() {
                       </select>
                     </div>
 
-                    <div className="bg-[#040814] border border-white/[0.06] rounded-xl p-3.5 space-y-2">
+                    <div className="bg-[#05050d] border border-white/[0.07] rounded-2xl p-4 space-y-2.5">
                       <div className="flex justify-between items-center text-xs">
                         <span className="text-slate-400 font-medium">Speaking Speed</span>
-                        <span className="font-mono text-indigo-300 bg-indigo-500/15 border border-indigo-500/20 px-2 py-0.5 rounded-md">
+                        <span className="font-mono font-semibold text-fuchsia-300 bg-fuchsia-500/15 border border-fuchsia-500/25 px-2 py-0.5 rounded-md">
                           {rate >= 0 ? `+${rate}%` : `${rate}%`}
                         </span>
                       </div>
@@ -759,14 +832,14 @@ export default function App() {
                         step="5"
                         value={rate}
                         onChange={(e) => setRate(Number(e.target.value))}
-                        className="w-full accent-indigo-500 cursor-pointer"
+                        className="w-full studio-slider"
                       />
                     </div>
 
-                    <div className="bg-[#040814] border border-white/[0.06] rounded-xl p-3.5 space-y-2">
+                    <div className="bg-[#05050d] border border-white/[0.07] rounded-2xl p-4 space-y-2.5">
                       <div className="flex justify-between items-center text-xs">
                         <span className="text-slate-400 font-medium">Voice Pitch</span>
-                        <span className="font-mono text-violet-300 bg-violet-500/15 border border-violet-500/20 px-2 py-0.5 rounded-md">
+                        <span className="font-mono font-semibold text-cyan-300 bg-cyan-500/15 border border-cyan-500/25 px-2 py-0.5 rounded-md">
                           {pitch >= 0 ? `+${pitch}Hz` : `${pitch}Hz`}
                         </span>
                       </div>
@@ -777,21 +850,21 @@ export default function App() {
                         step="2"
                         value={pitch}
                         onChange={(e) => setPitch(Number(e.target.value))}
-                        className="w-full accent-violet-500 cursor-pointer"
+                        className="w-full studio-slider"
                       />
                     </div>
                   </>
                 ) : (
                   <>
-                    <div className="bg-[#040814] border border-indigo-500/25 rounded-xl p-3.5 space-y-2">
-                      <label className="flex items-center gap-2 text-xs font-semibold text-indigo-300">
-                        <span className="h-2 w-2 rounded-full bg-indigo-400 shadow-[0_0_8px_#818cf8]" />
+                    <div className="bg-[#05050d] border border-fuchsia-500/25 rounded-2xl p-4 space-y-2">
+                      <label className="flex items-center gap-2 text-xs font-bold text-fuchsia-300">
+                        <span className="h-2 w-2 rounded-full bg-fuchsia-400 shadow-[0_0_10px_#e879f9]" />
                         Host Voice
                       </label>
                       <select
                         value={hostVoice}
                         onChange={(e) => setHostVoice(e.target.value)}
-                        className="w-full bg-slate-900 border border-slate-800 focus:border-indigo-500 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none"
+                        className="w-full bg-[#0b0c18] border border-white/10 focus:border-fuchsia-500 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none"
                       >
                         {voices.map((v) => (
                           <option key={v.name} value={v.name}>
@@ -801,15 +874,15 @@ export default function App() {
                       </select>
                     </div>
 
-                    <div className="bg-[#040814] border border-emerald-500/25 rounded-xl p-3.5 space-y-2">
-                      <label className="flex items-center gap-2 text-xs font-semibold text-emerald-300">
-                        <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
+                    <div className="bg-[#05050d] border border-cyan-500/25 rounded-2xl p-4 space-y-2">
+                      <label className="flex items-center gap-2 text-xs font-bold text-cyan-300">
+                        <span className="h-2 w-2 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee]" />
                         Guest Voice
                       </label>
                       <select
                         value={guestVoice}
                         onChange={(e) => setGuestVoice(e.target.value)}
-                        className="w-full bg-slate-900 border border-slate-800 focus:border-emerald-500 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none"
+                        className="w-full bg-[#0b0c18] border border-white/10 focus:border-cyan-500 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none"
                       >
                         {voices.map((v) => (
                           <option key={v.name} value={v.name}>
@@ -823,7 +896,7 @@ export default function App() {
               </div>
 
               {error && (
-                <div className="flex items-center gap-2.5 bg-rose-950/70 border border-rose-500/40 text-rose-200 px-4 py-3 rounded-xl text-sm">
+                <div className="flex items-center gap-2.5 bg-rose-950/75 border border-rose-500/40 text-rose-200 px-4 py-3 rounded-2xl text-sm">
                   <svg className="w-4 h-4 text-rose-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <circle cx="12" cy="12" r="10" />
                     <line x1="12" x2="12" y1="8" y2="12" />
@@ -833,11 +906,11 @@ export default function App() {
                 </div>
               )}
 
-              {/* Primary Generate CTA */}
+              {/* Shimmer Generate CTA */}
               <button
                 onClick={handleGenerate}
                 disabled={loading}
-                className="w-full flex items-center justify-center gap-2.5 bg-gradient-to-r from-indigo-600 via-violet-600 to-cyan-600 hover:from-indigo-500 hover:via-violet-500 hover:to-cyan-500 disabled:from-slate-800 disabled:via-slate-800 disabled:to-slate-800 disabled:text-slate-400 text-white font-semibold py-3.5 px-6 rounded-xl shadow-[0_10px_30px_rgba(99,102,241,0.38)] hover:shadow-[0_12px_36px_rgba(99,102,241,0.5)] transition-all cursor-pointer active:scale-[0.99]"
+                className="cta-shimmer relative overflow-hidden w-full flex items-center justify-center gap-2.5 bg-gradient-to-r from-fuchsia-600 via-indigo-600 to-cyan-600 hover:brightness-110 disabled:from-slate-800 disabled:via-slate-800 disabled:to-slate-800 disabled:text-slate-400 text-white font-bold py-4 px-6 rounded-2xl shadow-[0_12px_36px_rgba(168,85,247,0.42)] hover:shadow-[0_14px_44px_rgba(168,85,247,0.6)] transition-all cursor-pointer active:scale-[0.99]"
               >
                 {loading ? (
                   <>
@@ -846,12 +919,12 @@ export default function App() {
                       <path className="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
                     </svg>
                     {mode === "single"
-                      ? "Translating & Generating Neural Audio..."
+                      ? "Translating & Synthesizing Neural Voice..."
                       : "Translating & Stitching 2-Speaker Podcast..."}
                   </>
                 ) : (
                   <>
-                    <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
                       <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
                     </svg>
                     {mode === "single" ? "Generate Neural Speech" : "Generate 2-Speaker Podcast"}
@@ -860,54 +933,64 @@ export default function App() {
               </button>
             </section>
 
-            {/* Studio Audio Deck + Live Karaoke Transcript */}
+            {/* Luxury Studio Audio Deck */}
             {audioUrl ? (
-              <section className="bg-slate-900/75 backdrop-blur-2xl border border-indigo-400/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_20px_50px_rgba(49,46,129,0.28)] rounded-2xl p-5 sm:p-6 space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-3.5">
+              <section className="relative overflow-hidden bg-[#0b0c18]/85 backdrop-blur-2xl border border-fuchsia-400/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_24px_60px_rgba(112,26,117,0.3)] rounded-3xl p-5 sm:p-6 space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex items-center gap-4">
+                    {/* Glowing Visualizer Play Orb */}
                     <button
                       onClick={() => wavesurferRef.current?.playPause()}
-                      className="h-12 w-12 rounded-full bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-500 hover:brightness-110 text-white flex items-center justify-center shadow-lg shadow-indigo-500/40 cursor-pointer transition active:scale-95"
+                      className="relative h-14 w-14 rounded-full flex items-center justify-center cursor-pointer group active:scale-95 transition"
                       aria-label={isPlaying ? "Pause" : "Play"}
                     >
-                      {isPlaying ? (
-                        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-                          <rect x="6" y="5" width="4" height="14" rx="1" />
-                          <rect x="14" y="5" width="4" height="14" rx="1" />
-                        </svg>
-                      ) : (
-                        <svg className="w-5 h-5 translate-x-0.5" viewBox="0 0 24 24" fill="currentColor">
-                          <polygon points="6 4 20 12 6 20 6 4" />
-                        </svg>
-                      )}
+                      <span
+                        className={`absolute inset-0 rounded-full bg-gradient-to-tr from-fuchsia-500 via-indigo-500 to-cyan-400 blur-md opacity-70 group-hover:opacity-100 transition ${
+                          isPlaying ? "orb-spin" : ""
+                        }`}
+                      />
+                      <span className="relative h-13 w-13 rounded-full bg-gradient-to-br from-fuchsia-500 via-indigo-600 to-cyan-500 text-white flex items-center justify-center border border-white/25 shadow-xl">
+                        {isPlaying ? (
+                          <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                            <rect x="6" y="5" width="4" height="14" rx="1" />
+                            <rect x="14" y="5" width="4" height="14" rx="1" />
+                          </svg>
+                        ) : (
+                          <svg className="w-5 h-5 translate-x-0.5" viewBox="0 0 24 24" fill="currentColor">
+                            <polygon points="6 4 20 12 6 20 6 4" />
+                          </svg>
+                        )}
+                      </span>
                     </button>
 
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
-                        <h2 className="font-semibold text-white">Studio Audio Deck</h2>
+                        <h2 className="font-bold text-white text-base">Now Playing</h2>
                         {cached && (
-                          <span className="text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full">
-                            ⚡ Cached
+                          <span className="text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 px-2.5 py-0.5 rounded-full">
+                            ⚡ Instant Cache
                           </span>
                         )}
                       </div>
-                      <p className="text-xs font-mono text-slate-400 mt-0.5">
-                        {formatTime(currentTimeMs)} / {formatTime(durationMs)}
+                      <p className="text-xs font-mono text-slate-400 mt-1">
+                        <span className="text-fuchsia-300">{formatTime(currentTimeMs)}</span>
+                        {" / "}
+                        {formatTime(durationMs)}
                       </p>
                     </div>
                   </div>
 
-                  {/* Playback Speed + Download */}
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <div className="flex items-center bg-slate-950/90 border border-white/[0.08] rounded-xl p-1">
+                  {/* Speed Pills + Download */}
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <div className="flex items-center bg-[#05050d] border border-white/[0.08] rounded-xl p-1">
                       {PLAYBACK_RATES.map((r) => (
                         <button
                           key={r}
                           onClick={() => handlePlaybackRateChange(r)}
-                          className={`px-2 py-1 rounded-lg text-[11px] font-mono font-semibold cursor-pointer transition ${
+                          className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold cursor-pointer transition ${
                             playbackRate === r
-                              ? "bg-indigo-600 text-white"
-                              : "text-slate-400 hover:text-slate-200"
+                              ? "bg-gradient-to-r from-fuchsia-600 to-indigo-600 text-white shadow"
+                              : "text-slate-400 hover:text-white"
                           }`}
                         >
                           {r}x
@@ -918,41 +1001,41 @@ export default function App() {
                     <a
                       href={audioUrl}
                       download={mode === "single" ? "voxstudio-speech.mp3" : "voxstudio-podcast.mp3"}
-                      className="inline-flex items-center gap-1.5 bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/30 text-indigo-200 px-3.5 py-2 rounded-xl text-xs font-semibold transition"
+                      className="inline-flex items-center gap-1.5 bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-white px-3.5 py-2 rounded-xl text-xs font-semibold transition"
                     >
-                      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <svg className="w-3.5 h-3.5 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                         <polyline points="7 10 12 15 17 10" />
                         <line x1="12" x2="12" y1="15" y2="3" />
                       </svg>
-                      MP3
+                      Download MP3
                     </a>
                   </div>
                 </div>
 
-                {/* Acoustic Waveform Container */}
-                <div className="bg-[#040814] border border-white/[0.06] rounded-xl p-4">
+                {/* Recessed Acoustic Waveform */}
+                <div className="bg-[#05050d] border border-white/[0.07] rounded-2xl p-4 shadow-inner">
                   <div ref={waveformRef} className="w-full" />
                 </div>
 
-                {/* Live Karaoke Transcript */}
+                {/* Glowing Karaoke Stage */}
                 {timestamps.length > 0 && (
-                  <div className="border-t border-white/10 pt-4 space-y-3">
+                  <div className="border-t border-white/[0.08] pt-4 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                       <span className="font-semibold text-slate-200">
-                        Live Karaoke Transcript{" "}
+                        Live Karaoke Stage{" "}
                         <span className="font-normal text-slate-400">
-                          — click any word to jump
+                          — click any word to seek
                         </span>
                       </span>
                       <button
                         onClick={handleCopyTranscript}
-                        className="text-xs text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700 border border-white/10 px-2.5 py-1 rounded-lg cursor-pointer transition"
+                        className="text-xs font-medium text-slate-300 hover:text-white bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 px-3 py-1 rounded-lg cursor-pointer transition"
                       >
-                        {copied ? "✓ Copied" : "Copy Text"}
+                        {copied ? "✓ Copied" : "Copy Transcript"}
                       </button>
                     </div>
-                    <div className="bg-[#040814] border border-white/[0.06] rounded-xl p-4 leading-9 text-base sm:text-lg flex flex-wrap gap-1.5">
+                    <div className="bg-[#05050d] border border-white/[0.07] rounded-2xl p-5 leading-9 text-base sm:text-lg flex flex-wrap gap-1.5">
                       {timestamps.map((item, idx) => {
                         const isActive =
                           currentTimeMs >= item.start_ms &&
@@ -965,9 +1048,9 @@ export default function App() {
                             className={`px-2 py-0.5 rounded-lg cursor-pointer transition-all duration-150 ${
                               isActive
                                 ? isGuest
-                                  ? "bg-emerald-400 text-slate-950 font-bold shadow-[0_0_18px_rgba(52,211,153,0.45)] scale-105"
-                                  : "bg-indigo-500 text-white font-semibold shadow-[0_0_18px_rgba(99,102,241,0.55)] scale-105"
-                                : "hover:bg-slate-800/90 text-slate-300"
+                                  ? "bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 font-bold shadow-[0_0_22px_rgba(34,211,238,0.65)] scale-105"
+                                  : "bg-gradient-to-r from-fuchsia-500 to-indigo-500 text-white font-bold shadow-[0_0_22px_rgba(217,70,239,0.65)] scale-105"
+                                : "hover:bg-white/[0.07] text-slate-300"
                             }`}
                           >
                             {item.word}
@@ -979,39 +1062,37 @@ export default function App() {
                 )}
               </section>
             ) : (
-              /* Inviting Ready-State Studio Deck */
-              <section className="bg-slate-900/40 backdrop-blur-xl border border-dashed border-white/10 rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+              /* Velvet Ready-State Deck */
+              <section className="bg-[#0b0c18]/50 backdrop-blur-xl border border-dashed border-white/15 rounded-3xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div className="flex items-center gap-4">
-                  <div className="h-12 w-12 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center gap-1 shrink-0">
-                    {[10, 18, 14, 22, 12].map((h, i) => (
+                  <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-fuchsia-500/20 to-indigo-500/20 border border-fuchsia-400/25 flex items-center justify-center gap-1 shrink-0">
+                    {[10, 20, 14, 24, 12].map((h, i) => (
                       <span
                         key={i}
-                        className="w-1 rounded-full bg-indigo-400/50"
+                        className="w-1 rounded-full bg-gradient-to-t from-fuchsia-400 to-cyan-300 opacity-70"
                         style={{ height: `${h}px` }}
                       />
                     ))}
                   </div>
                   <div>
-                    <h3 className="text-sm font-semibold text-slate-200">
-                      Studio Audio Deck Ready
-                    </h3>
+                    <h3 className="text-sm font-bold text-white">Studio Deck Standing By</h3>
                     <p className="text-xs text-slate-400 mt-0.5">
-                      Hit <strong className="text-indigo-300">Generate</strong> above to render your interactive waveform and live word-synced transcript.
+                      Press <strong className="text-fuchsia-300">Generate</strong> to render an interactive waveform & live word-synced karaoke stage.
                     </p>
                   </div>
                 </div>
-                <span className="text-[11px] font-mono text-slate-500 bg-slate-950/80 border border-white/[0.06] px-3 py-1.5 rounded-lg shrink-0">
-                  MP3 • 24 kHz
+                <span className="text-[11px] font-mono text-slate-400 bg-[#05050d] border border-white/[0.08] px-3 py-1.5 rounded-xl shrink-0">
+                  HD MP3 • 24 kHz
                 </span>
               </section>
             )}
           </div>
 
-          {/* Right 4 Columns: Sticky Speech History & Favourites */}
-          <aside className="lg:col-span-4 lg:sticky lg:top-6 bg-slate-900/60 backdrop-blur-2xl border border-white/[0.09] shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_18px_40px_rgba(0,0,0,0.35)] rounded-2xl p-5 space-y-4">
+          {/* Right 4 Columns: Queue-Style Speech History */}
+          <aside className="lg:col-span-4 lg:sticky lg:top-6 bg-[#0b0c18]/75 backdrop-blur-2xl border border-white/[0.09] shadow-[inset_0_1px_0_rgba(255,255,255,0.09),0_20px_50px_rgba(0,0,0,0.45)] rounded-3xl p-5 space-y-4">
             <div className="flex items-center justify-between gap-2 border-b border-white/[0.08] pb-3.5">
               <div>
-                <h2 className="font-semibold text-white">Speech History</h2>
+                <h2 className="font-bold text-white tracking-tight">Studio Queue</h2>
                 <p className="text-xs text-slate-400">
                   {history.length} saved clip{history.length === 1 ? "" : "s"}
                 </p>
@@ -1020,8 +1101,8 @@ export default function App() {
                 onClick={() => setFavoritesOnly(!favoritesOnly)}
                 className={`text-xs font-semibold px-3 py-1.5 rounded-full border cursor-pointer transition ${
                   favoritesOnly
-                    ? "bg-amber-500/20 border-amber-400/50 text-amber-300"
-                    : "bg-slate-950/80 border-white/10 text-slate-400 hover:text-slate-200"
+                    ? "bg-amber-500/20 border-amber-400/50 text-amber-200 shadow-[0_0_15px_rgba(251,191,36,0.2)]"
+                    : "bg-[#05050d] border-white/10 text-slate-400 hover:text-white"
                 }`}
               >
                 {favoritesOnly ? "★ Favourites" : "☆ Favourites"}
@@ -1030,76 +1111,83 @@ export default function App() {
 
             {history.length === 0 ? (
               <div className="text-center py-12 px-4 space-y-2.5">
-                <div className="h-11 w-11 mx-auto rounded-2xl bg-slate-800/70 border border-white/[0.06] text-slate-500 flex items-center justify-center">
+                <div className="h-12 w-12 mx-auto rounded-2xl bg-white/[0.04] border border-white/[0.08] text-slate-500 flex items-center justify-center">
                   <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <circle cx="12" cy="12" r="10" />
                     <polyline points="12 6 12 12 16 14" />
                   </svg>
                 </div>
-                <p className="text-sm text-slate-300 font-medium">No saved clips yet</p>
+                <p className="text-sm text-slate-300 font-semibold">Queue is empty</p>
                 <p className="text-xs text-slate-500">
-                  Your generated speeches and 2-speaker podcasts will appear here for instant replay.
+                  Every generated speech and 2-speaker podcast is saved here for instant replay.
                 </p>
               </div>
             ) : (
-              <div className="space-y-2.5 max-h-[36rem] overflow-y-auto pr-1">
-                {history.map((item) => (
-                  <div
-                    key={item.id}
-                    className="group bg-[#040814]/90 hover:bg-[#060c1f] border border-white/[0.06] hover:border-indigo-500/35 rounded-xl p-3.5 space-y-2.5 transition"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <p className="text-sm text-slate-200 line-clamp-2 leading-snug">
-                        {item.text_preview}
-                      </p>
-                      <button
-                        onClick={() => handleToggleFav(item.id)}
-                        className={`text-base leading-none shrink-0 cursor-pointer transition ${
-                          item.is_favorite ? "text-amber-400" : "text-slate-600 hover:text-amber-300"
-                        }`}
-                        title="Toggle Favourite"
-                      >
-                        {item.is_favorite ? "★" : "☆"}
-                      </button>
-                    </div>
-
-                    <div className="flex items-center justify-between gap-2 pt-1">
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <span
-                          className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md ${
-                            item.mode === "podcast"
-                              ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/25"
-                              : "bg-indigo-500/15 text-indigo-300 border border-indigo-500/25"
+              <div className="space-y-2.5 max-h-[38rem] overflow-y-auto pr-1 custom-scroll">
+                {history.map((item) => {
+                  const isCurrent = audioUrl === item.audio_url;
+                  return (
+                    <div
+                      key={item.id}
+                      className={`group rounded-2xl p-3.5 space-y-2.5 border transition-all ${
+                        isCurrent
+                          ? "bg-fuchsia-500/10 border-fuchsia-400/45 shadow-[0_0_20px_rgba(192,132,252,0.15)]"
+                          : "bg-[#05050d]/90 hover:bg-[#080816] border-white/[0.06] hover:border-white/15"
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="text-sm text-slate-200 line-clamp-2 leading-snug">
+                          {item.text_preview}
+                        </p>
+                        <button
+                          onClick={() => handleToggleFav(item.id)}
+                          className={`text-base leading-none shrink-0 cursor-pointer transition ${
+                            item.is_favorite ? "text-amber-400" : "text-slate-600 hover:text-amber-300"
                           }`}
+                          title="Toggle Favourite"
                         >
-                          {item.mode}
-                        </span>
-                        <span className="text-[11px] text-slate-500 truncate">
-                          {item.language}
-                        </span>
+                          {item.is_favorite ? "★" : "☆"}
+                        </button>
                       </div>
 
-                      <div className="flex items-center gap-2 shrink-0">
-                        <button
-                          onClick={() => {
-                            setAudioUrl(item.audio_url);
-                            setTimestamps([]);
-                          }}
-                          className="text-xs font-semibold bg-indigo-600/85 hover:bg-indigo-500 text-white px-2.5 py-1 rounded-lg cursor-pointer transition"
-                        >
-                          Load
-                        </button>
-                        <button
-                          onClick={() => handleDelete(item.id)}
-                          className="text-xs text-slate-500 hover:text-rose-400 px-1.5 py-1 rounded cursor-pointer transition"
-                          title="Delete clip"
-                        >
-                          ✕
-                        </button>
+                      <div className="flex items-center justify-between gap-2 pt-1">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <span
+                            className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md ${
+                              item.mode === "podcast"
+                                ? "bg-cyan-500/15 text-cyan-300 border border-cyan-400/25"
+                                : "bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-400/25"
+                            }`}
+                          >
+                            {item.mode}
+                          </span>
+                          <span className="text-[11px] text-slate-500 truncate">
+                            {item.language}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            onClick={() => {
+                              setAudioUrl(item.audio_url);
+                              setTimestamps([]);
+                            }}
+                            className="text-xs font-semibold bg-gradient-to-r from-fuchsia-600 to-indigo-600 hover:brightness-110 text-white px-3 py-1 rounded-lg cursor-pointer transition"
+                          >
+                            {isCurrent ? "Loaded" : "Load"}
+                          </button>
+                          <button
+                            onClick={() => handleDelete(item.id)}
+                            className="text-xs text-slate-500 hover:text-rose-400 px-1.5 py-1 rounded cursor-pointer transition"
+                            title="Delete clip"
+                          >
+                            ✕
+                          </button>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </aside>
